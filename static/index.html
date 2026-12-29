@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cadence — PyTorch + Scikit-learn Studio</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Ultra-Minimal Apple Pro Obsidian Top Bar (44px) -->
+  <header class="pro-bar">
+    <div class="bar-left">
+      <svg class="brand-mark" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M3 10c2-5 4-5 7 0s5 5 7 0" stroke-linecap="round" />
+      </svg>
+      <span class="brand-name">Cadence</span>
+      <span class="status-dot" id="backendDot" title="Python FastAPI + PyTorch online"></span>
+      <span class="bar-meta" id="runtimeLabel">Python · PyTorch · Sklearn</span>
+    </div>
+
+    <div class="bar-right">
+      <span class="pii-pill" id="piiBadge">0 PII Scrubbed</span>
+      <button type="button" id="wipeBtn" class="bar-btn danger">Wipe</button>
+    </div>
+  </header>
+
+  <!-- Mobile Studio Switcher (<= 960px) -->
+  <nav class="mobile-tabs" aria-label="Studio Panels">
+    <button type="button" class="m-tab" data-panel-tab="sources">Sources</button>
+    <button type="button" class="m-tab active" data-panel-tab="simulator">Simulator</button>
+    <button type="button" class="m-tab" data-panel-tab="metrics">Metrics</button>
+  </nav>
+
+  <!-- macOS Pro 3-Pane Studio (Fits in 1 Viewport) -->
+  <main class="workspace">
+    <!-- Left Sidebar: Sources & Privacy (310px) -->
+    <aside class="pane pane-sources" data-panel="sources" aria-label="Sources and Privacy">
+      <div class="pane-head">
+        <h2>Sources</h2>
+        <span class="pane-hint" id="turnCountBadge">0 turns</span>
+      </div>
+
+      <div class="seg-control" role="tablist">
+        <button type="button" class="seg-btn active" data-src-tab="text">Text / Presets</button>
+        <button type="button" class="seg-btn" data-src-tab="shots">Screenshots</button>
+        <button type="button" class="seg-btn" data-src-tab="ig">Instagram</button>
+      </div>
+
+      <!-- Tab: Text & Presets -->
+      <div id="tab-text" class="src-pane">
+        <div class="preset-grid">
+          <button type="button" class="preset-btn" data-preset="hinglish">Hinglish</button>
+          <button type="button" class="preset-btn" data-preset="founder">Cofounder</button>
+          <button type="button" class="preset-btn" data-preset="friend">Friend</button>
+          <button type="button" class="preset-btn" data-preset="recruiter">ML Manager</button>
+        </div>
+
+        <label class="field-label" for="rawTextInput" style="margin-top: 0.75rem;">Transcript / Email</label>
+        <textarea id="rawTextInput" rows="5" placeholder="1. **Rohan:** Bhai kya scene hai?&#10;2. **Kabir:** Kuch khaas nahi yaar"></textarea>
+        <button type="button" id="ingestTextBtn" class="pro-btn full-w">Parse &amp; Train PyTorch</button>
+      </div>
+
+      <!-- Tab: Screenshots -->
+      <div id="tab-shots" class="src-pane" hidden>
+        <div id="dropzone" class="dropzone">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Drop 10–15 chat screenshots</span>
+          <input type="file" id="shotInput" accept="image/*" multiple hidden />
+        </div>
+        <div id="thumbList" class="thumb-list"></div>
+        <button type="button" id="extractShotsBtn" class="pro-btn primary full-w" style="margin-top: 0.6rem;">
+          Extract &amp; Purge Images
+        </button>
+      </div>
+
+      <!-- Tab: Instagram -->
+      <div id="tab-ig" class="src-pane" hidden>
+        <label class="field-label" for="igFileInput">Meta message_1.json</label>
+        <input type="file" id="igFileInput" accept=".json,application/json" />
+        <p class="small-note">Parsed ephemerally in session RAM; never written to disk.</p>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="field-group">
+        <label class="field-label" for="targetInput">Target Persona</label>
+        <input type="text" id="targetInput" placeholder="e.g., Rohan or Kabir" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="maskInput">Extra Names to Mask</label>
+        <input type="text" id="maskInput" placeholder="Optional third-party names" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="apiKeyInput">Gemini API Key (Optional · RAM)</label>
+        <div class="inline-pair">
+          <input type="password" id="apiKeyInput" placeholder="Paste key for live LLM" autocomplete="off" />
+          <button type="button" id="detectModelsBtn" class="pro-btn">Detect</button>
+        </div>
+        <select id="modelSelect" aria-label="Gemini Model" style="margin-top: 0.4rem;">
+          <option value="">Auto-detect active model</option>
+        </select>
+        <span id="keyHint" class="small-note">Offline PyTorch + Sklearn active.</span>
+      </div>
+
+      <label class="consent-row">
+        <input type="checkbox" id="consentBox" checked />
+        <span>Private practice only (own chats)</span>
+      </label>
+    </aside>
+
+    <!-- Center Stage: Minimalist Flat AI Rows (1fr) -->
+    <section class="pane pane-sim is-mobile-active" data-panel="simulator" aria-label="Conversation Simulator">
+      <div class="pane-head sim-head">
+        <div>
+          <h1 id="personaHeading">Rohan</h1>
+          <span class="pane-hint" id="engineLabel">PyTorch + Scikit-learn</span>
+        </div>
+        <div class="seg-control compact">
+          <button type="button" class="seg-btn active" data-mode="simulator">Simulate</button>
+          <button type="button" class="seg-btn" data-mode="coach">Coach</button>
+        </div>
+      </div>
+
+      <div id="chatStream" class="chat-stream"></div>
+
+      <form id="simForm" class="compose-bar">
+        <input type="text" id="msgInput" placeholder="Message Rohan (e.g., Jaana kab hai?)" required autocomplete="off" />
+        <button type="submit" id="sendBtn" class="pro-btn primary">Simulate</button>
+      </form>
+    </section>
+
+    <!-- Right Inspector: Compact Numeric Metrics & Eval (330px) -->
+    <aside class="pane pane-metrics" data-panel="metrics" aria-label="PyTorch and Scikit-learn Metrics">
+      <div class="pane-head">
+        <h2>ML Inspector</h2>
+        <button type="button" id="evalBtn" class="pro-btn">Run 70/30 Eval</button>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-cell"><span>Avg Words</span><strong id="mWords">—</strong></div>
+        <div class="metric-cell"><span>Lowercase</span><strong id="mLower">—</strong></div>
+        <div class="metric-cell"><span>PyTorch Loss</span><strong id="mLoss">—</strong></div>
+        <div class="metric-cell"><span>Sklearn Acc</span><strong id="mClf">—</strong></div>
+      </div>
+
+      <div>
+        <span class="field-label">70/30 Held-Out Benchmark</span>
+        <div class="metrics-grid" style="margin-top: 0.35rem;">
+          <div class="metric-cell"><span>Baseline</span><strong id="bBase">—</strong></div>
+          <div class="metric-cell"><span>ML Style-RAG</span><strong id="bRag">—</strong></div>
+          <div class="metric-cell"><span>Gain</span><strong id="bGain">—</strong></div>
+          <div class="metric-cell"><span>Latency</span><strong id="bLat">—</strong></div>
+        </div>
+      </div>
+
+      <div>
+        <span class="field-label">Top-K Style-RAG Matches</span>
+        <div id="ragList" class="compact-list">
+          <div class="list-row muted">Send a message to inspect retrieved turns.</div>
+        </div>
+      </div>
+
+      <div>
+        <span class="field-label">Redacted Corpus</span>
+        <div id="corpusList" class="compact-list"></div>
+      </div>
+    </aside>
+  </main>
+
+  <script defer src="/static/app.js"></script>
+</body>
+</html>
